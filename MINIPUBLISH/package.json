@@ -1,0 +1,20 @@
+{
+  "name": "minipublish-ai-host",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Mini Publish: Upload ZIPs, auto-unpack, share links + optional AI helper proxy (generic).",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "multer": "^1.4.5-lts.1",
+    "sqlite3": "^5.1.7",
+    "unzipper": "^0.10.14",
+    "ws": "^8.17.1"
+  }
+}

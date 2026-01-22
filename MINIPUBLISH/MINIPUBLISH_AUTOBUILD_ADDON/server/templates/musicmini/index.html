@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Music Mini Studio</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header>
+    <h1>Music Mini Studio</h1>
+    <p class="sub">{{IDEA}}</p>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>Audio starten</h2>
+      <p class="tiny">Browser-Regel: Ton erst nach Klick.</p>
+      <button id="unlock" class="btn">Start Audio</button>
+      <p id="st" class="tiny"></p>
+    </section>
+
+    <section class="card">
+      <h2>Keyboard</h2>
+      <div id="keys" class="keys"></div>
+      <label>Sound</label>
+      <select id="wave">
+        <option value="sine">Piano-ish (Sine)</option>
+        <option value="triangle">Soft</option>
+        <option value="square">Organ</option>
+        <option value="sawtooth">Synth</option>
+      </select>
+    </section>
+
+    <section class="card">
+      <h2>Looper (1 Spur)</h2>
+      <p class="tiny">Demo-Looper: nimmt dein Keyboard-Signal auf (kurz).</p>
+      <div class="row">
+        <button id="rec" class="btn">REC</button>
+        <button id="stop" class="btn ghost">STOP</button>
+        <button id="play" class="btn">PLAY</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tiny">AutoBuild • {{OWNER}} • {{YEAR}}</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

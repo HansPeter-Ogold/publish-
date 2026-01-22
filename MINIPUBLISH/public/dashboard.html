@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>MiniPublish • Dashboard</title>
+  <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>Dashboard</h1>
+      <p class="sub">ZIP hochladen → veröffentlichen → Link verschicken.</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>ZIP veröffentlichen</h2>
+        <form id="up">
+          <input type="file" name="zip" accept=".zip" required />
+          <button class="btn" type="submit">Publish</button>
+          <p id="upmsg" class="msg"></p>
+        </form>
+        <div id="links" class="links"></div>
+        <p class="tiny">ZIP muss <code>index.html</code> enthalten.</p>
+      </section>
+
+      <section class="card">
+        <h2>Meine Sites</h2>
+        <div id="sites" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h2>AI Helper (optional)</h2>
+        <p class="tiny">Nur wenn du <code>AI_API_URL</code> + <code>AI_API_KEY</code> gesetzt hast.</p>
+        <textarea id="prompt" rows="5" placeholder="Frag was…"></textarea>
+        <button id="ask" class="btn">Antwort holen</button>
+        <pre id="ans" class="pre"></pre>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a href="/admin.html">Admin</a>
+      <button id="logout" class="btn ghost">Logout</button>
+    </footer>
+  </div>
+
+<script type="module">
+const me = await fetch("/api/me").then(r=>r.json());
+if(!me.user) location.href="/index.html";
+
+const up = document.querySelector("#up");
+const upmsg = document.querySelector("#upmsg");
+const links = document.querySelector("#links");
+const sites = document.querySelector("#sites");
+
+async function refreshSites(){
+  const r = await fetch("/api/sites");
+  const j = await r.json();
+  if(!r.ok) return;
+  sites.innerHTML = "";
+  for(const s of j.sites){
+    const div = document.createElement("div");
+    div.className = "row";
+    div.innerHTML = \`
+      <div>
+        <div><b>\${s.slug}</b></div>
+        <div class="tiny">\${new Date(s.created_at).toLocaleString()}</div>
+      </div>
+      <div class="rowlinks">
+        <a href="/s/\${s.slug}/" target="_blank">Open</a>
+        <a href="/s/\${s.slug}/index.html" target="_blank">index</a>
+      </div>
+    \`;
+    sites.appendChild(div);
+  }
+}
+refreshSites();
+
+up.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  upmsg.textContent = "Uploading…";
+  links.innerHTML = "";
+  const fd = new FormData(up);
+  const r = await fetch("/api/publish", { method:"POST", body: fd });
+  const j = await r.json().catch(()=>({}));
+  if(r.ok){
+    upmsg.textContent = "Fertig!";
+    links.innerHTML = \`
+      <p><b>Share Links</b></p>
+      <p><a target="_blank" href="\${j.url}">\${location.origin}\${j.url}</a></p>
+      <p><a target="_blank" href="\${j.index}">\${location.origin}\${j.index}</a></p>
+    \`;
+    await refreshSites();
+  }else{
+    upmsg.textContent = "Fehler: " + (j.message || j.error || "unknown");
+  }
+});
+
+document.querySelector("#logout").addEventListener("click", async ()=>{
+  await fetch("/api/logout", { method:"POST" });
+  location.href="/index.html";
+});
+
+// AI helper
+const ask = document.querySelector("#ask");
+ask.addEventListener("click", async ()=>{
+  const prompt = document.querySelector("#prompt").value;
+  const ans = document.querySelector("#ans");
+  ans.textContent = "…";
+  const r = await fetch("/api/ai", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({prompt}) });
+  const j = await r.json().catch(()=>({}));
+  if(r.ok) ans.textContent = j.text || "(keine Antwort)";
+  else ans.textContent = "AI nicht aktiv / Fehler: " + (j.error || "");
+});
+</script>
+</body>
+</html>

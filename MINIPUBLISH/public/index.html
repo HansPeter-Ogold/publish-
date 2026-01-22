@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>MiniPublish • Login</title>
+  <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>MiniPublish</h1>
+      <p class="sub">Dein eigener Upload→Link Generator (für SongLab & alles andere).</p>
+    </header>
+
+    <main class="card">
+      <h2>Login</h2>
+      <form id="f">
+        <label>E‑Mail</label>
+        <input name="email" type="email" required placeholder="du@beispiel.de"/>
+        <label>Passwort</label>
+        <input name="password" type="password" required placeholder="••••••••"/>
+        <button class="btn" type="submit">Anmelden</button>
+        <p id="msg" class="msg"></p>
+      </form>
+
+      <div class="hint">
+        <p><b>Hinweis:</b> Admin-Login wird beim Start aus <code>.env</code> erzeugt.</p>
+        <p>Danach kannst du im Dashboard weitere Nutzer anlegen.</p>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/admin.html">Admin</a>
+    </footer>
+  </div>
+
+<script type="module">
+const f = document.querySelector("#f");
+const msg = document.querySelector("#msg");
+
+async function me(){
+  const r = await fetch("/api/me");
+  const j = await r.json();
+  if(j.user) location.href="/dashboard.html";
+}
+me();
+
+f.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  msg.textContent = "…";
+  const fd = new FormData(f);
+  const body = Object.fromEntries(fd.entries());
+  const r = await fetch("/api/login", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(()=>({}));
+  if(r.ok){
+    location.href="/dashboard.html";
+  }else{
+    msg.textContent = "Login fehlgeschlagen.";
+  }
+});
+</script>
+</body>
+</html>

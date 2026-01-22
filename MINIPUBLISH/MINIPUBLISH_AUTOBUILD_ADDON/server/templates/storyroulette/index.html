@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Story Roulette</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header>
+    <h1>Story Roulette</h1>
+    <p class="sub">{{IDEA}}</p>
+  </header>
+
+  <main class="app">
+    <section class="card">
+      <h2>Spiel starten</h2>
+      <label>Spieler (2–200)</label>
+      <input id="players" type="number" min="2" max="200" value="12"/>
+      <label>Zeit pro Runde (Sek.)</label>
+      <input id="seconds" type="number" min="10" max="600" value="60"/>
+      <button id="start" class="btn">Start</button>
+      <p id="status" class="tiny"></p>
+    </section>
+
+    <section class="card">
+      <h2>Deine Story-Seite</h2>
+      <p class="tiny">Offline‑Variante (kein Server‑Sync). Du kannst am Ende als Text exportieren.</p>
+      <textarea id="page" rows="10" placeholder="Schreibe deinen Abschnitt…"></textarea>
+      <div class="row">
+        <button id="save" class="btn ghost">Abschnitt speichern</button>
+        <button id="export" class="btn">Export</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Runden</h2>
+      <div id="rounds" class="list"></div>
+    </section>
+  </main>
+
+  <footer class="tiny">AutoBuild • {{OWNER}} • {{YEAR}}</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

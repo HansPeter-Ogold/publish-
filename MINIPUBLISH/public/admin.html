@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>MiniPublish • Admin</title>
+  <link rel="stylesheet" href="/css/app.css"/>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h1>Admin</h1>
+      <p class="sub">User anlegen + Live Logs.</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>User anlegen</h2>
+        <form id="cu">
+          <label>E‑Mail</label>
+          <input name="email" type="email" required/>
+          <label>Passwort</label>
+          <input name="password" type="text" required/>
+          <label>Rolle</label>
+          <select name="role">
+            <option value="user">user</option>
+            <option value="admin">admin</option>
+          </select>
+          <button class="btn" type="submit">Erstellen</button>
+          <p id="cumsg" class="msg"></p>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Live Logs</h2>
+        <div id="log" class="log"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/index.html">Home</a>
+    </footer>
+  </div>
+
+<script type="module">
+const me = await fetch("/api/me").then(r=>r.json());
+if(!me.user) location.href="/index.html";
+if(me.user.role !== "admin"){
+  document.body.innerHTML = "<p style='font-family:system-ui;padding:24px'>Admin only.</p>";
+}
+
+const f = document.querySelector("#cu");
+const msg = document.querySelector("#cumsg");
+f.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  msg.textContent="…";
+  const fd = new FormData(f);
+  const body = Object.fromEntries(fd.entries());
+  const r = await fetch("/api/admin/users", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(()=>({}));
+  msg.textContent = r.ok ? "User erstellt." : ("Fehler: " + (j.error || "unknown"));
+});
+
+// logs
+const log = document.querySelector("#log");
+const ws = new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+ws.onmessage = (ev)=>{
+  const j = JSON.parse(ev.data);
+  const logs = j.logs || [];
+  log.innerHTML = logs.map(e => \`
+    <div class="logrow">
+      <span class="pill \${e.level}">\${e.level}</span>
+      <span class="tiny">\${new Date(e.ts).toLocaleTimeString()}</span>
+      <b>\${e.topic}</b> — \${e.message}
+    </div>\`).join("");
+  log.scrollTop = log.scrollHeight;
+};
+</script>
+</body>
+</html>
